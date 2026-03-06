@@ -1,0 +1,99 @@
+/* QR Code Container Styles */
+.qr-container {
+  width: 260px;
+  height: 260px;
+  padding: 16px;
+  border-radius: 16px;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-container img {
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 640px) {
+  .qr-container {
+    width: 280px;
+    height: 280px;
+    padding: 20px;
+    /* Make it more dominant on mobile */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+  
+  .qr-container img {
+    width: 240px;
+    height: 240px;
+  }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+  .qr-container {
+    width: 260px;
+    height: 260px;
+    padding: 16px;
+  }
+  
+  .qr-container img {
+    width: 220px;
+    height: 220px;
+  }
+}
+
+/* Animation for QR appearance */
+.qr-container.animate-in {
+  animation: qr-scale-in 0.5s ease-out;
+}
+
+@keyframes qr-scale-in {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Hover effect for interactive QR containers */
+.qr-container.interactive {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.qr-container.interactive:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Success state styling */
+.qr-container.success {
+  border: 2px solid #10b981;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+/* Loading state styling */
+.qr-container.loading {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: loading-shimmer 1.5s infinite;
+}
+
+@keyframes loading-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_CONFIG } from '../constants/config.js';
+import { getStoredAuth, clearStoredAuth } from '../utils/auth.js';
 
 const BASE_URL = API_CONFIG.BASE_URL;
 
@@ -13,11 +14,9 @@ const api = axios.create({
 // Interceptor para agregar token de autenticación JWT Bearer (REQUERIDO)
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('flevo_token');
+    const { token } = getStoredAuth();
     if (token) {
-      // Remove quotes if token is stored with quotes
-      const cleanToken = token.replace(/^"|"$/g, '');
-      config.headers.Authorization = `Bearer ${cleanToken}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
@@ -29,8 +28,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('flevo_token');
-      localStorage.removeItem('flevo_user');
+      clearStoredAuth();
       window.location.href = '/';
     }
     return Promise.reject(error);
@@ -39,6 +37,8 @@ api.interceptors.response.use(
 
 // Servicios de API
 export const apiService = {
+  // Exponer instancia de axios para uso directo
+  api,
   // Municipios
   getMunicipalities: () => api.get('/municipalities'),
 
@@ -50,6 +50,7 @@ export const apiService = {
   // Visitas del usuario (modelo mensual)
   getUserVisits: (params = {}) => api.get('/user/visits', { params }),
   createVisit: (visitData) => api.post('/user/generate-qr', visitData), // Retorna QR en base64
+  claimReward: (rewardId) => api.patch(`/rewards/${rewardId}/claim`),
 
   // Perfil de usuario
   getUserProfile: () => api.get('/user/profile'),
@@ -62,6 +63,14 @@ export const apiService = {
   forgotPassword: (email) => api.post('/auth/forgot-password', { email }),
   verifyPasswordOTP: (otpData) => api.post('/auth/verify-password-otp', otpData),
   resetPassword: (resetData) => api.post('/auth/reset-password', resetData),
+
+  // Notificaciones Push
+  getVapidPublicKey: () => api.get('/notifications/vapid-key'),
+  subscribeToPush: (subscriptionData) => api.post('/notifications/subscribe', subscriptionData),
+  unsubscribeFromPush: (subscriptionData) => api.post('/notifications/unsubscribe', subscriptionData),
 };
+
+// Mantener compatibilidad
+export { api };
 
 export default api;

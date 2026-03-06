@@ -7,14 +7,22 @@ export const useBusinessMenu = (businessId) => {
   const [error, setError] = useState(null);
 
   const fetchMenu = async () => {
-    if (!businessId) return;
+    if (!businessId) {
+      console.log('useBusinessMenu: No businessId provided');
+      return;
+    }
     
+    console.log('useBusinessMenu: Fetching menu for businessId:', businessId);
     setLoading(true);
     setError(null);
     try {
       const response = await apiService.getBusinessMenu(businessId);
-      setMenuItems(response.data.data || []);
+      console.log('Menu API Response:', response.data);
+      const menuData = response.data.data?.menu_items || response.data.menu_items || [];
+      console.log('Menu Items:', menuData);
+      setMenuItems(menuData);
     } catch (err) {
+      console.error('Menu API Error:', err);
       setError(err.response?.data?.message || 'Error al cargar menú');
     } finally {
       setLoading(false);
